@@ -1,15 +1,62 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/index.py",   "use": "@vercel/python", "config": { "runtime": "python3.11" } },
-    { "src": "public/**/*",    "use": "@vercel/static"  }
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "runtime": "python3.11"
+      }
+    },
+    {
+      "src": "public/**/*",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "report/slides.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "report/figures/*.png",
+      "use": "@vercel/static"
+    }
   ],
   "routes": [
-    { "src": "/api/(.*)",      "dest": "/api/index.py"           },
-    { "src": "/shared\\.css",  "dest": "/public/shared.css"      },
-    { "src": "/shared\\.js",   "dest": "/public/shared.js"       },
-    { "src": "/piano",         "dest": "/public/piano.html"      },
-    { "src": "/harmoniser",    "dest": "/public/harmoniser.html" },
-    { "src": "/",              "dest": "/public/index.html"      }
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.py"
+    },
+    {
+      "src": "/shared\\.css",
+      "dest": "/public/shared.css"
+    },
+    {
+      "src": "/shared\\.js",
+      "dest": "/public/shared.js"
+    },
+    {
+      "src": "/piano",
+      "dest": "/public/piano.html"
+    },
+    {
+      "src": "/harmoniser",
+      "dest": "/public/harmoniser.html"
+    },
+    {
+      "src": "/report",
+      "dest": "/public/report.pdf"
+    },
+    {
+      "src": "/presentation",
+      "dest": "/public/presentation.html"
+    },
+    {
+      "src": "/figures/(.*\\.png)",
+      "dest": "/report/figures/$1"
+    },
+    {
+      "src": "/",
+      "dest": "/public/index.html"
+    }
   ]
 }

@@ -8,7 +8,11 @@ runs/
 scripts/
 archive/
 transcribe/
-report/
+
+# report/: only the slides and their figures are served (/presentation, /figures/*)
+report/*
+!report/slides.html
+!report/figures
 
 # ── Python files not imported by api/index.py ─────────────────────────────────
 AR/

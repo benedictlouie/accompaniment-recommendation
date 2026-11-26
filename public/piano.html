@@ -2,129 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Real-time Piano Accompaniment</title>
-<!-- soundfont-player — correct dist path (browser/soundfont-player.min.js was 404) -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Piano: harmonic accompaniment</title>
 <script src="https://unpkg.com/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
-<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="shared.css">
 <style>
-  /* piano-page accent colour is the default blue defined in shared.css */
+  /* accent: ochre (shared.css default) */
 
-  #app { width: 1100px; max-width: 100%; }
-
-  /* ── top bar ── */
   #top-bar {
-    background: var(--card); height: 100px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 24px;
-    border-radius: 18px 18px 0 0;
-    border: 1px solid var(--border); border-bottom: none;
-    position: relative;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+    padding: 20px 28px;
+    background: var(--surface);
+    border: 1px solid var(--line); border-bottom: none;
+    border-radius: 12px 12px 0 0;
   }
 
-  #metronome-area {
-    display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1;
-  }
+  #metronome-area { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #tempo-row { display: flex; align-items: center; gap: 16px; }
+  #bpm-display { font-size: 30px; font-weight: 700; min-width: 130px; text-align: center; }
+  #beat-dots { display: flex; gap: 18px; }
+  #range-label { font-size: 15px; color: var(--muted); }
 
-  #tempo-row { display: flex; align-items: center; gap: 14px; }
-
-  #bpm-display {
-    font-size: 28px; font-weight: 700; color: var(--text);
-    min-width: 120px; text-align: center; font-variant-numeric: tabular-nums;
-  }
-
-  #beat-dots { display: flex; gap: 16px; }
-
-  #range-label {
-    display: block; text-align: center;
-    font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500;
-  }
-
-  #chord-area { min-width: 180px; text-align: right; }
-  #chord-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  #chord-area { grid-column: 3; justify-self: end; text-align: right; }
+  #chord-label { font-size: 16px; color: var(--muted); }
   #chord-display {
-    font-size: 26px; font-weight: 700; color: var(--accent); margin-top: 4px;
-    font-variant-numeric: tabular-nums;
+    font-size: clamp(32px, 3.4vw, 48px); font-weight: 800; line-height: 1.1;
+    color: var(--accent); font-variant-numeric: tabular-nums;
   }
 
-  /* ── piano container ── */
+  /* keyboard */
   #piano-container {
-    position: relative; width: 100%; height: 280px;
-    background: #0a0806;
-    border-radius: 0 0 18px 18px;
-    border: 1px solid var(--border); border-top: none;
+    position: relative; width: 100%;
+    background: #0d0b08;
+    border: 1px solid var(--line); border-top: none;
+    border-radius: 0 0 12px 12px;
     overflow: hidden;
   }
   #piano { position: relative; width: 100%; height: 100%; display: flex; }
 
-  /* ── white keys ── */
   .white-key {
-    flex: 1;
-    background: linear-gradient(180deg, #f0ebe4 0%, #faf7f3 100%);
-    border: 1px solid #c8bfb0; border-top: none;
-    border-radius: 0 0 10px 10px; cursor: pointer;
+    flex: 1; background: #efe7da;
+    border-right: 1px solid #b9ad99;
+    border-radius: 0 0 6px 6px; cursor: pointer;
     position: relative; display: flex; align-items: flex-end;
-    justify-content: center; padding-bottom: 10px;
+    justify-content: center; padding-bottom: 12px;
     transition: background 0.06s;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.5) inset;
   }
-  .white-key:hover { background: linear-gradient(180deg, #e0eeff 0%, #eef6ff 100%); }
-  .white-key.active {
-    background: linear-gradient(180deg, var(--accent) 0%, #a8d8ff 100%) !important;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.4) inset, 0 0 12px rgba(116,184,240,0.4);
-  }
-  .white-key .key-label { font-size: 11px; color: #8a7e6a; font-weight: 600; pointer-events: none; }
-  .white-key.active .key-label { color: #1a2535; }
+  .white-key:hover { background: #f6e7c8; }
+  .white-key.active { background: var(--accent) !important; }
+  .white-key .key-label { font-size: 14px; color: #7a6d5a; font-weight: 600; pointer-events: none; }
+  .white-key.active .key-label { color: var(--accent-ink); }
 
-  /* ── black keys ── */
   .black-key {
     position: absolute; top: 0; height: 60%;
     width: calc(100% / 14 * 0.58);
-    background: linear-gradient(180deg, #1a1612 0%, #0d0b09 60%, #1c1813 100%);
-    border-radius: 0 0 8px 8px; cursor: pointer; z-index: 2;
+    background: #1c1813;
+    border-radius: 0 0 4px 4px; cursor: pointer; z-index: 2;
     display: flex; align-items: flex-end; justify-content: center;
-    padding-bottom: 7px; transition: background 0.06s;
-    box-shadow: 2px 4px 8px rgba(0,0,0,0.7), inset 0 -2px 4px rgba(255,255,255,0.06);
+    padding-bottom: 8px; transition: background 0.06s;
   }
-  .black-key:hover { background: linear-gradient(180deg, #252018 0%, #181410 60%, #231f1a 100%); }
-  .black-key.active {
-    background: linear-gradient(180deg, var(--accent) 0%, #5a9fd4 100%) !important;
-    box-shadow: 2px 4px 8px rgba(0,0,0,0.6), 0 0 10px rgba(116,184,240,0.5);
-  }
-  .black-key .key-label { font-size: 9px; color: #5a5045; font-weight: 600; pointer-events: none; }
-  .black-key.active .key-label { color: #fff; }
+  .black-key:hover { background: #3a3228; }
+  .black-key.active { background: #b97f1c !important; }
+  .black-key .key-label { font-size: 12px; color: #8a7d6a; font-weight: 600; pointer-events: none; }
+  .black-key.active .key-label { color: #fff6e6; }
 
-  /* ── MOBILE ── */
   @media (max-width: 680px) {
-    #app { width: 100%; }
+    #top-bar { grid-template-columns: 1fr; padding: 16px; gap: 12px; }
+    #metronome-area, #chord-area { grid-column: 1; }
+    #chord-area { justify-self: center; text-align: center; }
+    #bpm-display { font-size: 24px; min-width: 0; }
+    .white-key .key-label { font-size: 11px; }
+    .black-key .key-label { font-size: 9px; }
+  }
 
-    #top-bar {
-      flex-direction: column; height: auto;
-      padding: 14px 14px 12px; gap: 8px;
-      border-radius: 14px 14px 0 0;
-    }
-    #metronome-area { width: 100%; }
-    #chord-area { text-align: center; min-width: unset; width: 100%; }
-    #chord-display { font-size: 20px; }
-    #bpm-display { font-size: 22px; min-width: unset; }
-    #beat-dots { gap: 12px; }
-    #range-label { font-size: 10px; }
-
-    #piano-container { height: 160px; border-radius: 0 0 14px 14px; }
+  @media (max-height: 520px) {
+    #top-bar { padding: 6px 20px; gap: 12px; }
+    #metronome-area { flex-direction: row; gap: 16px; }
+    #bpm-display { font-size: 22px; min-width: 0; }
+    #chord-display { font-size: 26px; }
+    #chord-label, #range-label { font-size: 13px; }
+  }
+  @media (max-width: 680px) {
+    #range-label { font-size: 13px; }
+    #chord-display { font-size: 28px; }
   }
 </style>
 </head>
-<body>
+<body class="app">
 
-<a href="/" id="back-btn">← Home</a>
+<header class="site-header">
+  <a class="brand" href="./">Harmonic accompaniment</a>
+  <nav>
+    <a href="report" target="_blank" rel="noopener">Report</a>
+    <a href="presentation" target="_blank" rel="noopener">Presentation</a>
+    <a href="https://github.com/benedictlouie/accompaniment-recommendation" target="_blank" rel="noopener">Source code</a>
+  </nav>
+</header>
 
-<div id="app">
+<main id="app" class="app-main">
   <div id="top-bar">
     <div id="metronome-area">
       <div id="tempo-row">
-        <button class="tempo-btn" id="btn-minus">−</button>
+        <button class="tempo-btn" id="btn-minus" aria-label="Slower">−</button>
         <span id="bpm-display">100 BPM</span>
-        <button class="tempo-btn" id="btn-plus">+</button>
+        <button class="tempo-btn" id="btn-plus" aria-label="Faster">+</button>
       </div>
       <div id="beat-dots">
         <div class="beat-dot" data-beat="1"></div>
@@ -136,42 +117,42 @@
     </div>
 
     <div id="chord-area">
-      <div id="chord-label">Predicted Chord</div>
+      <div id="chord-label">Predicted chord</div>
       <div id="chord-display">–</div>
     </div>
   </div>
 
-  <div id="piano-container">
+  <div id="piano-container" class="stage">
     <div id="piano"></div>
   </div>
 
-  <!-- Play / Stop button — sits below piano, never overlaps keys -->
+  <div class="controls">
   <div id="play-btn-wrap">
     <button id="play-btn" title="Start">▶</button>
   </div>
 
-
   <div id="engine-selector">
-    <span>Engine:</span>
-    <button class="engine-btn active" data-engine="transformer">AR Transformer</button>
+    <span>Chord model</span>
+    <button class="engine-btn active" data-engine="transformer">AR transformer</button>
     <button class="engine-btn" data-engine="crf">CRF</button>
   </div>
 
   <div id="instrument-toggles">
-    <span>Play:</span>
-    <button class="toggle-btn on" data-inst="piano"     title="Toggle piano">🎹 Piano</button>
-    <button class="toggle-btn on" data-inst="guitar"    title="Toggle guitar">🎸 Guitar</button>
-    <button class="toggle-btn on" data-inst="bass"      title="Toggle bass">🎵 Bass</button>
-    <button class="toggle-btn on" data-inst="drums"     title="Toggle drums">🥁 Drums</button>
-    <button class="toggle-btn on" data-inst="metronome" title="Toggle metronome">🔔 Click</button>
+    <span>Play</span>
+    <button class="toggle-btn on" data-inst="piano"     title="Toggle piano">Piano</button>
+    <button class="toggle-btn on" data-inst="guitar"    title="Toggle guitar">Guitar</button>
+    <button class="toggle-btn on" data-inst="bass"      title="Toggle bass">Bass</button>
+    <button class="toggle-btn on" data-inst="drums"     title="Toggle drums">Drums</button>
+    <button class="toggle-btn on" data-inst="metronome" title="Toggle metronome">Click</button>
+  </div>
   </div>
 
   <div id="status-bar">
     API: <span id="api-status" class="status-err">not connected</span>
   </div>
-</div>
+</main>
 
-<script src="/shared.js"></script>
+<script src="shared.js"></script>
 <script>
 // =============================================================
 // CONSTANTS  (piano-specific; shared ones live in shared.js)

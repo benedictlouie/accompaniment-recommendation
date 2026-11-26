@@ -13,7 +13,7 @@
 
 const ROOTS                = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const BASE_OCTAVE          = 36;   // C2 — matches Python CHORD_TO_TETRAD
-const API_BASE             = '/api';
+const API_BASE             = 'api';
 const BEATS_PER_BAR        = 4;
 const STEPS_PER_BEAT       = 4;    // MELODY_NOTES_PER_BEAT
 const LATENCY_COMPENSATION = 4;    // 16th-note steps to fire AR prediction early (0.75 of a beat)
@@ -221,7 +221,7 @@ function loadSoundfonts(instruments) {
 function updateSfStatus() {
   const el = document.getElementById('api-status');
   el.textContent = sfReady < 3
-    ? `connected · loading sounds (${sfReady}/3)…`
-    : 'connected · sounds ready';
+    ? `connected, loading sounds (${sfReady}/3)…`
+    : 'connected, sounds ready';
   el.className = 'status-ok';
 }

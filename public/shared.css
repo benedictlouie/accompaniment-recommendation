@@ -1,166 +1,181 @@
 /*
- * shared.css — styles used by both piano.html and harmoniser.html
+ * shared.css: palette, type, site header, and the controls used by
+ * piano.html and harmoniser.html. index.html uses the palette and header.
  *
- * Each page sets its accent colour via CSS custom properties:
- *   --accent          primary colour (buttons, highlights)
- *   --accent-hover    slightly lighter
- *   --accent-glow     rgba for box-shadow
- *   --play-text       play-button icon colour
- *
- * Defaults below are the piano-page blue palette; harmoniser.html
- * overrides them in its own <style> block.
+ * Typeface: Hanken Grotesk, everywhere.
+ * Each app page sets --accent (and --accent-ink for text on it).
  */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --accent:       #74b8f0;
-  --accent-hover: #93ccff;
-  --accent-glow:  rgba(116, 184, 240, 0.3);
-  --play-text:    #0d0b09;
+  /* neutrals, warm */
+  --bg:      #14110d;
+  --surface: #1c1813;
+  --card:    #241f18;
+  --line:    #3a3228;
+  --text:    #efe7da;
+  --muted:   #a99b87;
 
-  /* shared neutrals */
-  --bg:      #0d0b09;
-  --surface: #131109;
-  --card:    #1c1813;
-  --border:  #2e2820;
-  --text:    #ede8df;
-  --muted:   #8a7e70;
-  --faint:   #3d352a;
+  /* accents */
+  --ochre:   #e0a63a;
+  --moss:    #9bb85a;
+  --rust:    #e0714a;
+  --sea:     #4fb8a4;
+
+  --accent:     var(--ochre);
+  --accent-ink: #1d1608;
+
+  --font: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --gutter: 5vw;
 }
 
-/* ── reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── page shell ── */
 body {
   background: var(--bg); color: var(--text);
-  font-family: 'DM Sans', system-ui, sans-serif;
-  user-select: none;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 24px; min-height: 100vh;
+  font-family: var(--font);
+  font-size: 18px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ── back link ── */
-#back-btn {
-  position: fixed; top: 18px; left: 22px; z-index: 200;
-  color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
-  display: flex; align-items: center; gap: 6px;
-  background: var(--card); border: 1px solid var(--border);
-  padding: 6px 14px; border-radius: 100px;
-  transition: color .2s, border-color .2s, background .2s;
-}
-#back-btn:hover { color: var(--text); border-color: var(--faint); background: #241f1a; }
+a { color: inherit; }
 
-/* ── tempo buttons ── */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── site header (all pages) ── */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 var(--gutter);
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+  min-height: 64px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .brand {
+  font-weight: 700; font-size: 18px; text-decoration: none; white-space: nowrap;
+}
+.site-header nav { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.site-header nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 12px; border-radius: 4px;
+  font-size: 16px; font-weight: 500; color: var(--muted); text-decoration: none;
+  transition: color .15s, background .15s;
+}
+.site-header nav a:hover { color: var(--text); background: var(--surface); }
+.site-header nav a[aria-current="page"] { color: var(--text); }
+
+@media (max-width: 760px) {
+  .site-header { flex-direction: column; align-items: flex-start; gap: 0; padding-top: 8px; }
+  .site-header nav { justify-content: flex-start; margin-left: -12px; }
+  .site-header nav a { padding: 0 10px; font-size: 15px; }
+}
+
+/* ── app pages ── */
+/* app pages fill exactly one screen; the keyboard / canvas takes the slack */
+body.app {
+  height: 100vh; height: 100dvh; overflow: hidden; user-select: none;
+  display: flex; flex-direction: column;
+}
+body.app .site-header { flex: none; }
+
+.app-main {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 1600px; margin: 0 auto;
+  padding: 2.5vh var(--gutter);
+  padding-bottom: max(2vh, env(safe-area-inset-bottom));
+}
+.app-main > * { flex: none; }
+.app-main > .stage { flex: 1; min-height: 90px; }
+
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 10px 28px; margin-top: 2vh;
+}
+
+/* tempo */
 .tempo-btn {
-  background: var(--card); border: 1px solid var(--border);
-  color: var(--text); font-size: 20px; font-weight: 600;
-  width: 40px; height: 40px;
-  border-radius: 10px; cursor: pointer; line-height: 1;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--text); font: 600 22px/1 var(--font);
+  width: 44px; height: 44px; border-radius: 6px; cursor: pointer;
   transition: background .15s, border-color .15s;
 }
-.tempo-btn:hover { background: #241f1a; border-color: var(--faint); }
+.tempo-btn:hover { background: var(--line); }
 
-/* ── beat dots ── */
+#bpm-display { font-variant-numeric: tabular-nums; }
+
+/* beat dots */
 .beat-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--faint); transition: background 0.06s, transform 0.06s;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--line); transition: background 0.06s, transform 0.06s;
 }
-.beat-dot.active { background: #e86060; transform: scale(1.3); }
+.beat-dot.active { background: var(--rust); transform: scale(1.3); }
 
-/* ── status bar ── */
-#status-bar { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
-#api-status  { display: inline-block; margin-left: 6px; }
-.status-ok   { color: #5dcf90; }
-.status-err  { color: #e86060; }
-
-/* ── engine selector ── */
-#engine-selector {
-  display: flex; gap: 8px; margin-top: 12px;
+/* control rows */
+#engine-selector, #instrument-toggles {
+  display: flex; flex-wrap: wrap; gap: 8px;
   justify-content: center; align-items: center;
 }
-#engine-selector span { font-size: 13px; color: var(--muted); }
-.engine-btn {
-  background: var(--card); border: 1px solid var(--border); color: var(--muted);
-  font-size: 13px; font-weight: 500; padding: 6px 16px; border-radius: 100px; cursor: pointer;
+#engine-selector span, #instrument-toggles span {
+  font-size: 16px; color: var(--muted); margin-right: 4px;
+}
+
+.engine-btn, .toggle-btn {
+  font: 500 16px/1 var(--font);
+  min-height: 44px; padding: 0 18px; border-radius: 6px; cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); color: var(--muted);
   transition: border-color .15s, color .15s, background .15s;
 }
-.engine-btn.active {
-  border-color: var(--accent); color: var(--accent);
-  background: rgba(116, 184, 240, 0.08);
-}
-.engine-btn:hover { border-color: var(--accent); color: var(--accent); }
+.engine-btn:hover, .toggle-btn:hover { color: var(--text); border-color: var(--muted); }
 
-/* ── instrument toggles ── */
-#instrument-toggles {
-  display: flex; gap: 8px; margin-top: 12px;
-  justify-content: center; align-items: center; flex-wrap: wrap;
-}
-#instrument-toggles span { font-size: 13px; color: var(--muted); }
-.toggle-btn {
-  background: var(--card); border: 1px solid var(--border); color: var(--muted);
-  font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 100px; cursor: pointer;
-  display: flex; align-items: center; gap: 6px;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.toggle-btn.on  {
-  border-color: rgba(93, 207, 144, 0.5); color: #5dcf90;
-  background: rgba(93, 207, 144, 0.07);
-}
-.toggle-btn.off {
-  border-color: var(--border); color: var(--faint); background: var(--card);
-}
-.toggle-btn:hover { border-color: var(--muted); color: var(--text); }
-.toggle-btn[data-inst="metronome"].on {
-  border-color: rgba(232, 169, 74, 0.5); color: #e8a94a;
-  background: rgba(232, 169, 74, 0.07);
-}
-.toggle-btn[data-inst="metronome"]:hover { border-color: #e8a94a; color: #e8a94a; }
+.engine-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
-/* ── circular play / stop button ── */
-#play-btn-wrap {
-  display: flex; justify-content: center; align-items: center;
-  padding: 20px 0 8px;
-}
+.toggle-btn.on  { background: #1d332e; border-color: var(--sea); color: var(--text); }
+.toggle-btn.off { background: var(--surface); border-color: var(--line); color: #7d705f; text-decoration: line-through; }
+.toggle-btn[data-inst="metronome"].on { background: #3a2c12; border-color: var(--ochre); }
+
+/* play / stop */
+#play-btn-wrap { display: flex; justify-content: center; }
 #play-btn {
-  width: 80px; height: 80px; border-radius: 50%;
-  background: var(--accent); border: none; cursor: pointer;
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  font-size: 28px; color: var(--play-text);
-  box-shadow: 0 0 0 0 var(--accent-glow), 0 4px 24px var(--accent-glow);
-  transition: background .2s, box-shadow .2s, transform .15s;
+  font: 24px/1 var(--font);
+  transition: background .15s, transform .15s;
   flex-shrink: 0;
 }
-#play-btn:hover {
-  background: var(--accent-hover);
-  transform: scale(1.06);
-  box-shadow: 0 0 0 6px var(--accent-glow), 0 6px 28px var(--accent-glow);
-}
-#play-btn.playing {
-  background: #e86060; color: #fff;
-  box-shadow: 0 0 0 0 rgba(232, 96, 96, 0.3), 0 4px 20px rgba(232, 96, 96, 0.35);
-  font-size: 22px;
-}
-#play-btn.playing:hover {
-  background: #f07070;
-  box-shadow: 0 0 0 6px rgba(232, 96, 96, 0.2), 0 6px 28px rgba(232, 96, 96, 0.35);
-}
+#play-btn:hover { transform: scale(1.05); }
+#play-btn.playing { background: var(--rust); color: #1f0d06; font-size: 20px; }
 
-/* ── mobile ── */
+/* status */
+#status-bar { margin-top: 1.2vh; font-size: 15px; color: var(--muted); text-align: center; }
+#api-status { display: inline-block; margin-left: 4px; }
+.status-ok  { color: var(--sea); }
+.status-err { color: var(--rust); }
+
 @media (max-width: 680px) {
-  body { padding: 12px; }
+  .controls { gap: 8px 12px; }
+  #engine-selector span, #instrument-toggles span { display: none; }
+  .engine-btn, .toggle-btn { padding: 0 12px; font-size: 15px; }
+  #status-bar { font-size: 13px; }
+}
 
-  #back-btn { top: 12px; left: 14px; font-size: 12px; padding: 5px 12px; }
+/* short screens (phone landscape) */
+@media (max-height: 520px) {
+  body.app .site-header { min-height: 48px; }
+  .site-header nav a { min-height: 40px; }
+  .app-main { padding-top: 8px; padding-bottom: 6px; }
+  .controls { margin-top: 8px; gap: 6px 14px; }
+  #engine-selector span, #instrument-toggles span { display: none; }
+  .engine-btn, .toggle-btn { min-height: 38px; padding: 0 12px; font-size: 14px; }
+  #play-btn { width: 44px; height: 44px; font-size: 18px; }
+  .tempo-btn { width: 38px; height: 38px; font-size: 18px; }
+  #status-bar { margin-top: 4px; font-size: 13px; }
+}
 
-  .tempo-btn  { width: 36px; height: 36px; font-size: 18px; }
-  .beat-dot   { width: 9px; height: 9px; }
-
-  #play-btn   { width: 68px; height: 68px; font-size: 24px; }
-
-  #instrument-toggles { gap: 6px; }
-  .toggle-btn  { font-size: 12px; padding: 5px 10px; }
-
-  #engine-selector { flex-wrap: wrap; }
-  .engine-btn  { font-size: 12px; padding: 5px 12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
